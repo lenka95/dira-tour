@@ -7,7 +7,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.toneMapping =
 document.body.prepend(renderer.domElement);
 const canvas = renderer.domElement; canvas.tabIndex = 0;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(70, 1, .05, 200); camera.rotation.order = 'YXZ';
-const resize = () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', resize); resize();
+let wide = 86.9; // degrees across the longer side: the 19 mm lens of the Blender camera, so both tours show the same picture
+const lens = () => { camera.aspect = innerWidth / innerHeight; camera.fov = 2 * Math.atan(Math.tan(wide * Math.PI / 360) / Math.max(1, camera.aspect)) * 180 / Math.PI; camera.updateProjectionMatrix(); };
+const resize = () => { renderer.setSize(innerWidth, innerHeight); lens(); }; addEventListener('resize', resize); resize();
 
 const tex = new THREE.TextureLoader(), total = 5; let done = 0;
 const step = p => p.then(v => { $('go').textContent = `טוען… ${Math.round(++done / total * 100)}%`; return v; });
@@ -31,12 +33,13 @@ try {
     else if (/^glass/i.test(m.name) || /glass/i.test(m.name)) { m.color.set('#eef6f6'); m.transparent = true; m.opacity = .1; m.roughness = .03; m.metalness = 0; m.depthWrite = false; }
     else if (/sheer/i.test(m.name)) { o.renderOrder = 2; o.material = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, // folds shade by angle, daylight glows through
       vertexShader: 'varying vec3 n; varying float h; void main(){ n = normal; h = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec3 n; varying float h; void main(){ vec3 k = normalize(n); float f = .5 + .5 * max(abs(k.z), abs(k.x)) * sign(k.x * k.z + .0001) * min(abs(k.x), abs(k.z)) * 1.6; gl_FragColor = vec4(mix(vec3(.84, .81, .755), vec3(.95, .935, .895), f), .9); }' }); }
+      fragmentShader: 'varying vec3 n; varying float h; void main(){ vec3 k = normalize(n); float f = .5 + .5 * max(abs(k.z), abs(k.x)) * sign(k.x * k.z + .0001) * min(abs(k.x), abs(k.z)) * 1.6; gl_FragColor = vec4(mix(vec3(.81, .81, .80), vec3(.93, .93, .92), f), .9); }' }); }
     else m.side = THREE.DoubleSide;
   });
   scene.add(gltf.scene);
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(scene, 0, .05, 150, { position: new THREE.Vector3(8, 1.5, 4.2) }).texture; scene.environmentIntensity = 1; pm.dispose();
+  gltf.scene.traverse(o => { if (/^(Aluminium|Black)/.test(o.material?.name)) { o.material.envMap = scene.environment; o.material.envMapIntensity = .2; o.material.needsUpdate = true; } }); // dark parts stay dark, as in Blender
 
   // real mirrors over the three basins: [x, y, width, faces] in metres, Blender axes
   const px = (x, y) => [(x - 207) * .013, (157 - y) * .013];
@@ -78,7 +81,7 @@ try {
   const names = { 'Tour start (entrance)': 'כניסה', living: 'סלון', kitchen: 'מטבח', dining: 'פינת אוכל', parents: 'חדר הורים', kids: 'חדר שינה 2', mamad: 'ממ"ד', bath: 'חדר רחצה', balcony: 'מרפסת' };
   for (const [k, t] of Object.entries(names)) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { goTo(data.views[k]); $('panel').hidden = true; $('more').setAttribute('aria-expanded', false); canvas.focus(); }; $('rooms').append(b); }
   const range = (t, min, max, val, fn) => { const l = document.createElement('label'), i = Object.assign(document.createElement('input'), { type: 'range', min, max, step: .1, value: val }); i.oninput = () => fn(+i.value); l.append(t, i); $('panel').append(l); };
-  range('מהירות', 1, 6, speed, v => speed = v); range('זווית רחבה', 50, 95, 70, v => { camera.fov = v; camera.updateProjectionMatrix(); });
+  range('מהירות', 1, 6, speed, v => speed = v); range('זווית רחבה', 60, 100, wide, v => { wide = v; lens(); });
   goTo(data.views['Tour start (entrance)']);
   const sync = () => { camera.position.set(pos.x, EYE, -pos.y); camera.rotation.set(spitch, syaw, 0); dome.position.copy(camera.position); };
   let last = performance.now(); renderer.setAnimationLoop(t => { const dt = Math.min(.1, (t - last) / 1000), e = 1 - Math.exp(-dt * 16); last = t; if (guide >= 0) play(dt); move(dt); syaw += (yaw - syaw) * e; spitch += (pitch - spitch) * e; sync(); renderer.render(scene, camera); });
