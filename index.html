@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>סיור בדירה B3</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#e9e5de;font:16px/1.5 system-ui,"Arial Hebrew",Arial,sans-serif;color:#2b2925}
+  canvas{filter:contrast(1.1) saturate(1.12);display:block;touch-action:none;outline:none}
+  #start{position:fixed;inset:0;display:grid;place-items:center;background:#e9e5de;transition:opacity .5s}
+  #start.off{opacity:0;pointer-events:none}
+  #start div{width:min(26rem,88vw)} h1{font-size:2rem;line-height:1.2;margin:0 0 .5rem;font-weight:650} p{margin:0 0 1.25rem}
+  button{font:inherit;color:inherit;border:0;border-radius:8px;padding:.55rem .9rem;background:#fffdf9;cursor:pointer;min-height:40px}
+  button:hover{background:#f3ede2} button:focus-visible,input:focus-visible{outline:3px solid #9a5b33;outline-offset:2px}
+  #go{background:#8a4f2b;color:#fff;padding:.75rem 1.5rem;font-weight:600} #go:hover{background:#74411f} #go:disabled{background:#a89f93;cursor:wait}
+  #bar{position:fixed;inset-inline-end:16px;bottom:16px;display:flex;gap:8px;align-items:flex-end}
+  #panel{position:fixed;inset-inline-end:16px;bottom:68px;width:min(20rem,calc(100vw - 32px));background:#fffdf9;border-radius:12px;padding:12px;box-shadow:0 8px 30px #2b292533}
+  #rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px} #rooms button{background:#f1ece3;padding:.4rem;font-size:.95rem} #rooms button:hover{background:#e6ddcf}
+  label{display:flex;justify-content:space-between;align-items:center;min-height:40px} input{accent-color:#8a4f2b;width:55%} [hidden]{display:none!important}
+</style>
+<div id="bar" hidden><button id="guide">סיור מודרך</button><button id="more" aria-expanded="false" aria-controls="panel">חדרים והגדרות</button></div>
+<div id="panel" hidden><div id="rooms"></div></div>
+<div id="start"><div><h1>סיור בדירה B3</h1><p>הליכה עם W A S D או החיצים. גוררים עם העכבר כדי להסתכל מסביב. Shift מאיץ.<br>בטלפון: אצבע בצד שמאל הולכת, אצבע בצד ימין מסתכלת.</p><button id="go" disabled>טוען…</button></div></div>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module" src="tour.js"></script>
+</html>
